@@ -2714,6 +2714,19 @@ pub fn get_builtin_option(key: &str) -> String {
         .unwrap_or_default()
 }
 
+/// 定制：设置内置默认连接密码。
+/// 连接未记住密码的主机时（密码来源链的最后一级兜底），
+/// 客户端会使用该密码自动应答服务端的 Hash 挑战。
+pub fn set_default_connect_password(pw: &str) {
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert(
+            keys::OPTION_DEFAULT_CONNECT_PASSWORD.to_owned(),
+            pw.to_owned(),
+        );
+}
+
 #[inline]
 pub fn is_custom_client() -> bool {
     get_app_name() != "RustDesk"

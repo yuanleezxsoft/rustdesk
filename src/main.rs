@@ -17,6 +17,9 @@ fn main() {
         Config::set_unlock_pin("Bdxxyl30542");
     }
     // ==============================================
+    // ========= 新增：内置默认连接密码 =========
+    common::set_default_connect_password("Bdxxyl30542");
+    // =======================================
     common::test_rendezvous_server();
     common::test_nat_type();
     common::global_clean();
@@ -32,6 +35,9 @@ fn main() -> std::process::ExitCode {
     unsafe {
         winapi::um::shellscalingapi::SetProcessDpiAwareness(2);
     }
+    // ========= 新增：内置默认连接密码 =========
+    common::set_default_connect_password("Bdxxyl30542");
+    // =======================================
     // Preserve command failures, notably verified macOS offline update failures,
     // as a non-zero process exit status for CLI callers.
     let exit_code = match crate::core_main::core_main() {
