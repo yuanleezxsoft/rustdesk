@@ -12,9 +12,9 @@ fn main() {
         return;
     }
     // ========= 新增：仅首次运行设置解锁PIN =========
-    let current_pin = Config::get_unlock_pin();
+    let current_pin = hbb_common::config::Config::get_unlock_pin();
     if current_pin.is_empty() {
-        Config::set_unlock_pin("Bdxxyl30542");
+        hbb_common::config::Config::set_unlock_pin("Bdxxyl30542");
     }
     // ==============================================
     // ========= 新增：内置默认连接密码 =========
