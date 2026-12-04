@@ -38,26 +38,27 @@ use hbb_common::{sysinfo::Pid, ResultType};
 use std::sync::{Arc, Mutex};
 
 // Restrict names because installers interpolate them into privileged scripts and paths.
+// Unicode letters/digits (e.g. Chinese) are allowed: install scripts run under
+// `chcp 65001` (UTF-8), so CJK names are safe; whitespace and punctuation that
+// cmd.exe would treat as separators or metacharacters stay rejected.
 #[cfg(any(windows, target_os = "macos"))]
 fn validate_install_app_name(app_name: &str) -> ResultType<()> {
-    let mut bytes = app_name.bytes();
-    let Some(first) = bytes.next() else {
+    let mut chars = app_name.chars();
+    let Some(first) = chars.next() else {
         hbb_common::bail!("Application name must not be empty.");
     };
     // Keep leading hyphens valid on Windows for existing custom clients. macOS
     // rejects them because pgrep interprets a leading hyphen as an option.
     let valid_first =
-        first.is_ascii_alphanumeric() || first == b'_' || (cfg!(windows) && first == b'-');
-    if !valid_first
-        || !bytes.all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
-    {
+        first.is_alphanumeric() || first == '_' || (cfg!(windows) && first == '-');
+    if !valid_first || !chars.all(|c| c.is_alphanumeric() || c == '-' || c == '_') {
         let valid_prefix = if cfg!(windows) {
             "a letter, number, underscore, or hyphen"
         } else {
             "a letter, number, or underscore"
         };
         hbb_common::bail!(
-            "Application name must start with {valid_prefix} and contain only letters, numbers, hyphens, and underscores."
+            "Application name must start with {valid_prefix} and contain only letters, numbers, hyphens, and underscores (spaces and punctuation are not allowed)."
         );
     }
     Ok(())
@@ -255,7 +256,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn install_app_names_enforce_ascii_command_safety() {
+    fn install_app_names_enforce_command_safety() {
         for app_name in [
             "RustDesk",
             "RustDesk-2",
@@ -264,10 +265,14 @@ mod tests {
             "1RustDesk",
             "_RustDesk",
             "Rust_Desk",
+            // Unicode letters are safe: install scripts run under chcp 65001.
+            "宝东远程",
+            "宝东远程-2",
+            "RüstDesk",
         ] {
             assert!(validate_install_app_name(app_name).is_ok(), "{app_name}");
         }
-        for app_name in ["", "Rust.Desk", "Rust Desk", "RüstDesk", "RustDesk;touch"] {
+        for app_name in ["", "Rust.Desk", "Rust Desk", "RustDesk;touch"] {
             assert!(validate_install_app_name(app_name).is_err(), "{app_name}");
         }
 
