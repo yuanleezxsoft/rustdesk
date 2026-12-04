@@ -1095,13 +1095,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                   padding: EdgeInsets.symmetric(vertical: 8),
                   child: Text(_myId),
                 ),
-                leading: Icon(Icons.perm_identity)),
-            SettingsTile(
-              title: Text(translate("Privacy Statement")),
-              onPressed: (context) =>
-                  launchUrlString('https://rustdesk.com/privacy.html'),
-              leading: Icon(Icons.privacy_tip),
-            )
+                leading: Icon(Icons.perm_identity))
           ],
         ),
       ],
