@@ -1,5 +1,9 @@
 name: Flutter Nightly Build
 
+# 被调用的 flutter-build.yml 中部分 job 需要 contents: write，必须在此声明
+permissions:
+  contents: write
+
 on:
   schedule:
     # schedule build every night

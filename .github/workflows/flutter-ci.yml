@@ -17,6 +17,11 @@ on:
       - "appimage/**"
       - "flatpak/**"
 
+# 被调用的 flutter-build.yml 中 generate-sbom / publish-signed-update-metadata
+# 两个 job 声明了 contents: write，GitHub 会静态校验调用方权限，必须在此放开
+permissions:
+  contents: write
+
 jobs:
   run-ci:
     uses: ./.github/workflows/flutter-build.yml
