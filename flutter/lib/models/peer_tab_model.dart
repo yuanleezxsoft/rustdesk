@@ -108,10 +108,13 @@ class PeerTabModel with ChangeNotifier {
     } catch (e) {
       debugPrint("failed to get peer tab order list: $e");
     }
+    // ========= 定制：无论本地配置如何，仅保留“地址簿”标签 =========
+    for (int i = 0; i < _isVisible.length; i++) {
+      _isVisible[i] = i == PeerTabIndex.ab.index;
+    }
+    // =====================================================
     // init currentTab
-   // _currentTab =
-   //     int.tryParse(bind.getLocalFlutterOption(k: kOptionPeerTabIndex)) ?? 0;
-      _currentTab = 0;
+    _currentTab = PeerTabIndex.ab.index;
     if (_currentTab < 0 || _currentTab >= maxTabCount) {
       _currentTab = 0;
     }
