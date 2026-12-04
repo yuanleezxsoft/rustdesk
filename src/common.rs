@@ -1317,7 +1317,7 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    "http://10.107.10.50:21114".to_owned()
 }
 
 #[inline]
@@ -3306,7 +3306,7 @@ mod tests {
             "https://admin.example.com"
         ));
         assert!(!should_use_tcp_proxy_for_api_url(
-            "https://admin.rustdesk.com/api/login",
+            "http://10.107.10.50:21114",
             "https://admin.rustdesk.com"
         ));
         assert!(!should_use_tcp_proxy_for_api_url(
