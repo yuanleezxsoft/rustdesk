@@ -137,7 +137,7 @@ def per_customer_condition(relative_path):
 
 
 def read_lines_and_start_index(file_path, tag_start, tag_end):
-    with open(file_path, "r", encoding="utf-8") as f:
+    with open(file_path, "r", encoding="utf-8-sig") as f:
         lines = f.readlines()
     index_start = -1
     index_end = -1
@@ -226,7 +226,7 @@ def gen_media2():
 def put_app_exe_on_media2():
     """The app executable has its own component, so it is moved by name."""
     target = Path(sys.argv[0]).parent.joinpath("Package/Components/RustDesk.wxs")
-    with open(target, "r", encoding="utf-8") as f:
+    with open(target, "r", encoding="utf-8-sig") as f:
         content = f.read()
     old = '<File Id="App.exe" Name="$(var.Product).exe" KeyPath="yes" Checksum="yes">'
     new = (
@@ -236,7 +236,7 @@ def put_app_exe_on_media2():
     if content.count(old) != 1:
         print(f"Error: expected exactly one App.exe File element, found {content.count(old)}")
         return False
-    with open(target, "w", encoding="utf-8") as f:
+    with open(target, "w", encoding="utf-8-sig") as f:
         f.write(content.replace(old, new))
     return True
 
@@ -273,11 +273,11 @@ def gen_pre_vars(args, dist_dir):
 def replace_app_name_in_langs(app_name):
     langs_dir = Path(sys.argv[0]).parent.joinpath("Package/Language")
     for file_path in langs_dir.glob("*.wxl"):
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, "r", encoding="utf-8-sig") as f:
             lines = f.readlines()
         for i, line in enumerate(lines):
             lines[i] = line.replace("RustDesk", app_name)
-        with open(file_path, "w", encoding="utf-8") as f:
+        with open(file_path, "w", encoding="utf-8-sig") as f:
             f.writelines(lines)
 
 def gen_upgrade_info():
@@ -441,7 +441,7 @@ def gen_content_between_tags(filename, tag_start, tag_end, func):
 
     func(lines, index_start)
 
-    with open(target_file, "w", encoding="utf-8") as f:
+    with open(target_file, "w", encoding="utf-8-sig") as f:
         f.writelines(lines)
 
     return True
@@ -513,7 +513,7 @@ def update_license_file(app_name):
 def replace_component_guids_in_wxs():
     langs_dir = Path(sys.argv[0]).parent.joinpath("Package")
     for file_path in langs_dir.glob("**/*.wxs"):
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, "r", encoding="utf-8-sig") as f:
             lines = f.readlines()
 
         # <Component Id="Product.Registry.DefaultIcon" Guid="6DBF2690-0955-4C6A-940F-634DDA503F49">
@@ -522,7 +522,7 @@ def replace_component_guids_in_wxs():
             if match:
                 lines[i] = re.sub(r'Guid="[^"]+"', f'Guid="{uuid.uuid4()}"', line)
 
-        with open(file_path, "w", encoding="utf-8") as f:
+        with open(file_path, "w", encoding="utf-8-sig") as f:
             f.writelines(lines)
 
 
