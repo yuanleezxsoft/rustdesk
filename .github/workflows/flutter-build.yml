@@ -189,6 +189,10 @@ jobs:
     name: ${{ matrix.job.target }}
     needs: [build-RustDeskTempTopMostWindow, generate-bridge]
     runs-on: ${{ matrix.job.os }}
+    env:
+      # The branded executable name contains Chinese characters; force UTF-8
+      # so Python packaging scripts can print/parse paths on Windows (cp1252).
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
