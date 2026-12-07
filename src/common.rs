@@ -1260,6 +1260,12 @@ pub fn is_setup(name: &str) -> bool {
 }
 
 pub fn get_custom_rendezvous_server(custom: String) -> String {
+    // 定制：返回硬编码的专用服务器地址（不带端口），不读磁盘配置/exe 名。
+    // 供 is_public 等判断使用，确保识别为专用服务器而非官方公共服务器。
+    let _ = custom;
+    return "10.107.10.50".to_owned();
+    #[allow(unreachable_code)]
+    {
     #[cfg(windows)]
     if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
         if !lic.host.is_empty() {
@@ -1273,6 +1279,7 @@ pub fn get_custom_rendezvous_server(custom: String) -> String {
         return config::PROD_RENDEZVOUS_SERVER.read().unwrap().clone();
     }
     "".to_owned()
+    }
 }
 
 #[inline]
@@ -1294,6 +1301,11 @@ pub fn get_api_server(api: String, custom: String) -> String {
 }
 
 fn get_api_server_(api: String, custom: String) -> String {
+    // 定制：直接返回编译期硬编码的专用 API 服务器，不读磁盘配置/exe 名。
+    let _ = (api, custom);
+    return "http://10.107.10.50:21114".to_owned();
+    #[allow(unreachable_code)]
+    {
     #[cfg(windows)]
     if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
         if !lic.api.is_empty() {
@@ -1318,6 +1330,7 @@ fn get_api_server_(api: String, custom: String) -> String {
         }
     }
     "http://10.107.10.50:21114".to_owned()
+    }
 }
 
 #[inline]
@@ -2165,25 +2178,32 @@ pub fn decode64<T: AsRef<[u8]>>(input: T) -> Result<Vec<u8>, base64::DecodeError
 }
 
 pub async fn get_key(sync: bool) -> String {
-    #[cfg(windows)]
-    if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
-        if !lic.key.is_empty() {
-            return lic.key;
+    // 定制：直接返回编译期硬编码的专用 Key，不读磁盘配置、不从 exe 名解析。
+    // 保留 sync 参数以兼容调用方，避免 unused 警告。
+    let _ = sync;
+    return config::RS_PUB_KEY.to_owned();
+    #[allow(unreachable_code)]
+    {
+        #[cfg(windows)]
+        if let Ok(lic) = crate::platform::windows::get_license_from_exe_name() {
+            if !lic.key.is_empty() {
+                return lic.key;
+            }
         }
+        #[cfg(target_os = "ios")]
+        let mut key = Config::get_option("key");
+        #[cfg(not(target_os = "ios"))]
+        let mut key = if sync {
+            Config::get_option("key")
+        } else {
+            let mut options = crate::ipc::get_options_async().await;
+            options.remove("key").unwrap_or_default()
+        };
+        if key.is_empty() {
+            key = config::RS_PUB_KEY.to_owned();
+        }
+        key
     }
-    #[cfg(target_os = "ios")]
-    let mut key = Config::get_option("key");
-    #[cfg(not(target_os = "ios"))]
-    let mut key = if sync {
-        Config::get_option("key")
-    } else {
-        let mut options = crate::ipc::get_options_async().await;
-        options.remove("key").unwrap_or_default()
-    };
-    if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
-    }
-    key
 }
 
 pub fn pk_to_fingerprint(pk: Vec<u8>) -> String {
@@ -2714,22 +2734,10 @@ pub fn get_builtin_option(key: &str) -> String {
         .unwrap_or_default()
 }
 
-/// 定制：内置服务器配置。
-/// 每次启动强制把 ID/中继/API 服务器与连接 Key 写入配置，覆盖任何历史值，
-/// 并开启官方内置的“隐藏网络设置”开关，使用户无法从界面更改服务器。
+/// 定制：开启官方内置的“隐藏网络设置”开关，使用户无法从界面更改服务器。
+/// 注意：服务器地址与 Key 已改为编译期硬编码（见 get_rendezvous_server/get_key/
+/// get_api_server 等），不再写入磁盘配置文件，避免明文落盘。
 pub fn set_builtin_server_config() {
-    const BUILTIN_KEY: &str = "JcaktOjI3FpEoXUknUMiUPrCaEyKAxQxykXWpNjfG2w=";
-    const BUILTIN_HOST: &str = "10.107.10.50";
-    const BUILTIN_API: &str = "http://10.107.10.50:21114";
-
-    Config::set_option("key".to_owned(), BUILTIN_KEY.to_owned());
-    Config::set_option(
-        "custom-rendezvous-server".to_owned(),
-        BUILTIN_HOST.to_owned(),
-    );
-    Config::set_option("relay-server".to_owned(), BUILTIN_HOST.to_owned());
-    Config::set_option("api-server".to_owned(), BUILTIN_API.to_owned());
-
     config::BUILTIN_SETTINGS
         .write()
         .unwrap()
