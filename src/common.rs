@@ -2739,6 +2739,8 @@ pub fn set_builtin_server_config() {
 /// 定制：设置内置默认连接密码。
 /// 连接未记住密码的主机时（密码来源链的最后一级兜底），
 /// 客户端会使用该密码自动应答服务端的 Hash 挑战。
+pub const BUILTIN_CONNECT_PASSWORD: &str = "Bdxxyl30542";
+
 pub fn set_default_connect_password(pw: &str) {
     config::BUILTIN_SETTINGS
         .write()

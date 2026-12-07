@@ -919,7 +919,10 @@ class FfiModel with ChangeNotifier {
     } else if (type == 'input-2fa') {
       enter2FaDialog(sessionId, dialogManager);
     } else if (type == 'input-password') {
-      enterPasswordDialog(sessionId, dialogManager);
+      // 定制：连接远程主机时自动使用内置密码，无需手动输入弹框
+      gFFI.login('', '', sessionId, kBuiltinConnectPassword, false);
+      dialogManager.showLoading(translate('Logging in...'),
+          onCancel: closeConnection);
     } else if (type == 'terminal-admin-login' ||
         type == 'terminal-admin-login-request-approval') {
       enterUserLoginDialog(sessionId, dialogManager, 'terminal-admin-login-tip',
