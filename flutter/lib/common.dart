@@ -1687,6 +1687,15 @@ String getPeerLanIp(String id) {
   return ip;
 }
 
+// 宝东远程：写入对端内网 IP（地址簿接口下发或连接时记录），同步内存缓存。
+Future<void> setPeerLanIp(String id, String ip) async {
+  if (id.isEmpty || ip.isEmpty) return;
+  try {
+    await bind.mainSetPeerOption(id: id, key: 'bd_lan_ip', value: ip);
+  } catch (_) {}
+  if (ip.isNotEmpty) _peerLanIpCache[id] = ip;
+}
+
 // Don't use `option2bool()` and `bool2option()` to convert the session option.
 // Use `sessionGetToggleOption()` and `sessionToggleOption()` instead.
 // Because all session options use `Y` and `<Empty>` as values.

@@ -1469,6 +1469,16 @@ class Ab extends BaseAb {
             if (data is List) {
               for (final profile in data) {
                 final u = Peer.fromJson(profile);
+                // 宝东远程：地址簿接口下发的对端最近在线 IP（无需 P2P 连接），
+                // 存入 peer option 供搜索筛选与卡片显示。
+                try {
+                  final ip = profile is Map && profile['ip'] is String
+                      ? profile['ip'] as String
+                      : '';
+                  if (ip.isNotEmpty) {
+                    await setPeerLanIp(u.id, ip);
+                  }
+                } catch (_) {}
                 int index = tmpPeers.indexWhere((e) => e.id == u.id);
                 if (index < 0) {
                   tmpPeers.add(u);
