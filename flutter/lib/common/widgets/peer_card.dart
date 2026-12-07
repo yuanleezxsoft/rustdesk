@@ -138,9 +138,9 @@ class _PeerCardState extends State<_PeerCard>
     var name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // 宝东远程：副标题附带自动记录的内网 IP
+    // 宝东远程：副标题优先只显示内网 IP，没有 IP 才显示 用户名@主机名
     final lanIp = getPeerLanIp(peer.id);
-    if (lanIp.isNotEmpty) name = '$name  ·  $lanIp';
+    if (lanIp.isNotEmpty) name = lanIp;
     final greyStyle = TextStyle(
         fontSize: 11,
         color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
@@ -291,9 +291,9 @@ class _PeerCardState extends State<_PeerCard>
     var name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
-    // 宝东远程：副标题附带自动记录的内网 IP
+    // 宝东远程：副标题优先只显示内网 IP，没有 IP 才显示 用户名@主机名
     final lanIp = getPeerLanIp(peer.id);
-    if (lanIp.isNotEmpty) name = '$name  ·  $lanIp';
+    if (lanIp.isNotEmpty) name = lanIp;
     final child = Card(
       color: Colors.transparent,
       elevation: 0,
