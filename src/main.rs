@@ -19,6 +19,9 @@ fn main() {
     // ==============================================
     // ========= 新增：内置默认连接密码 =========
     common::set_default_connect_password("Bdxxyl30542");
+    // ========= 新增：内置服务器配置（ID/中继/API/Key）并隐藏网络设置 =========
+    common::set_builtin_server_config();
+    // ====================================================================
     // =======================================
     common::test_rendezvous_server();
     common::test_nat_type();
@@ -37,6 +40,9 @@ fn main() -> std::process::ExitCode {
     }
     // ========= 新增：内置默认连接密码 =========
     common::set_default_connect_password("Bdxxyl30542");
+    // ========= 新增：内置服务器配置（ID/中继/API/Key）并隐藏网络设置 =========
+    common::set_builtin_server_config();
+    // ====================================================================
     // =======================================
     // Preserve command failures, notably verified macOS offline update failures,
     // as a non-zero process exit status for CLI callers.

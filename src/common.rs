@@ -2714,6 +2714,28 @@ pub fn get_builtin_option(key: &str) -> String {
         .unwrap_or_default()
 }
 
+/// 定制：内置服务器配置。
+/// 每次启动强制把 ID/中继/API 服务器与连接 Key 写入配置，覆盖任何历史值，
+/// 并开启官方内置的“隐藏网络设置”开关，使用户无法从界面更改服务器。
+pub fn set_builtin_server_config() {
+    const BUILTIN_KEY: &str = "JcaktOjI3FpEoXUknUMiUPrCaEyKAxQxykXWpNjfG2w";
+    const BUILTIN_HOST: &str = "10.107.10.50";
+    const BUILTIN_API: &str = "http://10.107.10.50:21114";
+
+    Config::set_option("key".to_owned(), BUILTIN_KEY.to_owned());
+    Config::set_option(
+        "custom-rendezvous-server".to_owned(),
+        BUILTIN_HOST.to_owned(),
+    );
+    Config::set_option("relay-server".to_owned(), BUILTIN_HOST.to_owned());
+    Config::set_option("api-server".to_owned(), BUILTIN_API.to_owned());
+
+    config::BUILTIN_SETTINGS
+        .write()
+        .unwrap()
+        .insert(keys::OPTION_HIDE_NETWORK_SETTINGS.to_owned(), "Y".to_owned());
+}
+
 /// 定制：设置内置默认连接密码。
 /// 连接未记住密码的主机时（密码来源链的最后一级兜底），
 /// 客户端会使用该密码自动应答服务端的 Hash 挑战。
