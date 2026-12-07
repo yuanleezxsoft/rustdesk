@@ -85,6 +85,15 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           alignment: Alignment.center,
           child: loadPowered(context),
         ),
+      // 定制：品牌横幅（BDYC 宝东远程 龙）置于版权信息下方、“你的桌面”上方
+      Center(
+        child: Image.asset(
+          'assets/brand_banner.png',
+          fit: BoxFit.contain,
+          height: 40,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        ).marginOnly(top: 6, bottom: 2),
+      ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
       if (!isOutgoingOnly) buildPasswordBoard(context),

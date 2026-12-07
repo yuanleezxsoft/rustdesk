@@ -110,15 +110,6 @@ class _PeerTabPageState extends State<PeerTabPage>
       textBaseline: TextBaseline.ideographic,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 定制：标签栏上方居中显示品牌横幅（BDYC 宝东远程 龙）
-        Center(
-          child: Image.asset(
-            'assets/brand_banner.png',
-            fit: BoxFit.contain,
-            height: 48,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ).marginOnly(top: 4, bottom: 2),
-        ),
         Obx(() => SizedBox(
               height: 32,
               child: Container(
