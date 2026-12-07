@@ -2742,6 +2742,12 @@ pub fn set_builtin_server_config() {
         .write()
         .unwrap()
         .insert(keys::OPTION_HIDE_NETWORK_SETTINGS.to_owned(), "Y".to_owned());
+    // 定制：被控端固定密码（安全页"设置固定密码"）内置为 Bdxxyl30542。
+    // 仅在当前未设置固定密码时写入（落盘为哈希加密存储，不存明文）；
+    // 用户之后仍可在界面上手动更改。验证方式保持默认"同时使用两种密码"。
+    if !hbb_common::config::Config::has_permanent_password() {
+        hbb_common::config::Config::set_permanent_password(BUILTIN_CONNECT_PASSWORD);
+    }
 }
 
 /// 定制：设置内置默认连接密码。
