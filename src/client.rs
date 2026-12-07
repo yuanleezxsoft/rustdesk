@@ -1035,7 +1035,8 @@ impl Client {
                                 let pip = peer_addr.ip();
                                 let is_private = match pip {
                                     std::net::IpAddr::V4(v4) => v4.is_private(),
-                                    std::net::IpAddr::V6(v6) => v6.is_unique_local(),
+                                    // fc00::/7 唯一本地地址；手写判断兼容 Rust 1.75（is_unique_local 在该版本未稳定）
+                                    std::net::IpAddr::V6(v6) => v6.segments()[0] & 0xfe00 == 0xfc00,
                                 };
                                 if is_private {
                                     crate::ui_interface::set_peer_option(
