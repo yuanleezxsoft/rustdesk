@@ -1027,6 +1027,24 @@ impl Client {
                             signed_id_pk = ph.pk.into();
                             relay_server = ph.relay_server;
                             peer_addr = AddrMangle::decode(&ph.socket_addr);
+                            // 宝东远程：记录对端真实内网 IP，供地址簿按 IP 筛选。
+                            // 打洞响应里的 socket_addr 是对端注册到本服务器的地址，
+                            // 自建内网服务器场景下即为对端真实内网 IP。仅记录私网地址，
+                            // 排除公网/回环，避免把中继或公网地址误记为内网 IP。
+                            {
+                                let pip = peer_addr.ip();
+                                let is_private = match pip {
+                                    std::net::IpAddr::V4(v4) => v4.is_private(),
+                                    std::net::IpAddr::V6(v6) => v6.is_unique_local(),
+                                };
+                                if is_private {
+                                    crate::ui_interface::set_peer_option(
+                                        peer.to_owned(),
+                                        "bd_lan_ip".to_owned(),
+                                        pip.to_string(),
+                                    );
+                                }
+                            }
                             feedback = ph.feedback;
                             webrtc_sdp_answer = ph.webrtc_sdp_answer;
                             let s = udp.0.take();

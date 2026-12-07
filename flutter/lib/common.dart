@@ -1673,6 +1673,20 @@ bool mainGetPeerBoolOptionSync(String id, String key) {
   return option2bool(key, bind.mainGetPeerOptionSync(id: id, key: key));
 }
 
+// 宝东远程：对端内网 IP 的内存缓存。只缓存非空值，保证新连上记录的 IP 能及时显示。
+final _peerLanIpCache = <String, String>{};
+
+String getPeerLanIp(String id) {
+  final cached = _peerLanIpCache[id];
+  if (cached != null && cached.isNotEmpty) return cached;
+  String ip = '';
+  try {
+    ip = bind.mainGetPeerOptionSync(id: id, key: 'bd_lan_ip');
+  } catch (_) {}
+  if (ip.isNotEmpty) _peerLanIpCache[id] = ip;
+  return ip;
+}
+
 // Don't use `option2bool()` and `bool2option()` to convert the session option.
 // Use `sessionGetToggleOption()` and `sessionToggleOption()` instead.
 // Because all session options use `Y` and `<Empty>` as values.
@@ -1690,6 +1704,11 @@ Future<bool> matchPeer(
     return true;
   }
   if (peer.alias.toLowerCase().contains(searchText)) {
+    return true;
+  }
+  // 宝东远程：支持按自动记录的内网 IP 筛选（连接时直连记下，存于 peer option）
+  final lanIp = getPeerLanIp(peer.id);
+  if (lanIp.isNotEmpty && lanIp.toLowerCase().contains(searchText)) {
     return true;
   }
   if (peerTabShowNote(peerTabIndex) &&
