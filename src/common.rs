@@ -2718,7 +2718,7 @@ pub fn get_builtin_option(key: &str) -> String {
 /// 每次启动强制把 ID/中继/API 服务器与连接 Key 写入配置，覆盖任何历史值，
 /// 并开启官方内置的“隐藏网络设置”开关，使用户无法从界面更改服务器。
 pub fn set_builtin_server_config() {
-    const BUILTIN_KEY: &str = "JcaktOjI3FpEoXUknUMiUPrCaEyKAxQxykXWpNjfG2w";
+    const BUILTIN_KEY: &str = "JcaktOjI3FpEoXUknUMiUPrCaEyKAxQxykXWpNjfG2w=";
     const BUILTIN_HOST: &str = "10.107.10.50";
     const BUILTIN_API: &str = "http://10.107.10.50:21114";
 
