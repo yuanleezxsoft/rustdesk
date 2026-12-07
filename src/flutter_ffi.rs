@@ -55,6 +55,18 @@ fn initialize(app_dir: &str, custom_client_config: &str) {
     } else {
         crate::read_custom_client(custom_client_config);
     }
+    // 定制：Flutter GUI 版真正的初始化入口（Windows/macOS/Linux 桌面均走这里）。
+    // 内置服务器/Key、隐藏网络设置、默认连接密码、解锁 PIN 必须在此写入，
+    // 否则只写 main.rs 的 CLI 分支，GUI 版读不到，导致 ID 服务器无法认证接入。
+    // 放在 load_custom_client 之后，确保内置值优先于任何外部 custom.txt。
+    {
+        let pin = hbb_common::config::Config::get_unlock_pin();
+        if pin.is_empty() {
+            hbb_common::config::Config::set_unlock_pin("Bdxxyl30542");
+        }
+        crate::common::set_default_connect_password("Bdxxyl30542");
+        crate::common::set_builtin_server_config();
+    }
     #[cfg(target_os = "android")]
     {
         // flexi_logger can't work when android_logger initialized.
